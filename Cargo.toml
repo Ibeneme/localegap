@@ -1,0 +1,19 @@
+[package]
+name = "localegap"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Finds missing translations and broken placeholders in JSON language files."
+license = "MIT"
+authors = ["Ibeneme Ikenna"]
+repository = "https://github.com/Ibeneme/localegap"
+readme = "README.md"
+keywords = ["i18n", "translation", "json", "lint", "ci"]
+categories = ["command-line-utilities", "development-tools"]
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+strip = true
+lto = true
