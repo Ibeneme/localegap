@@ -36,6 +36,7 @@ cargo install --locked --git https://github.com/Ibeneme/localegap
 ```sh
 localegap locales             # compare everything with en
 localegap locales --base fr   # compare with another language
+localegap locales --only fr   # check one language
 localegap locales --extra     # also fail on keys the base does not have
 ```
 

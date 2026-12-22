@@ -75,3 +75,11 @@ fn bad_input_is_an_error() {
     assert_eq!(folder.run(&["--nope"]).0, 2);
     assert_eq!(Folder::new(&[("en.json", "{}")]).run(&[]).0, 2);
 }
+
+#[test]
+fn one_language_can_be_checked_alone() {
+    let folder = Folder::new(&[("en.json", r#"{"a":"A"}"#), ("fr.json", r#"{"a":"B"}"#), ("de.json", "{}")]);
+    assert_eq!(folder.run(&[]).0, 1);
+    assert_eq!(folder.run(&["--only", "fr"]), (0, "fr  100% translated\n".into()));
+    assert_eq!(folder.run(&["--only", "xx"]).0, 2);
+}
