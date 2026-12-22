@@ -42,7 +42,7 @@ localegap locales --extra     # also fail on keys the base does not have
 ### In GitHub Actions
 
 ```yaml
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
 - run: cargo install --locked --git https://github.com/Ibeneme/localegap
 - run: localegap locales
 ```
