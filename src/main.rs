@@ -20,6 +20,7 @@ FOLDER holds either en.json, fr.json... or en/, fr/... [default: .]
 OPTIONS:
     -b, --base <LANG>  Language to compare with [default: en]
         --extra        Also fail on keys the base language does not have
+    -o, --only <LANG>  Check only this language, and can be repeated
     -h, --help         Show this help
     -V, --version      Show the version
 
@@ -40,11 +41,13 @@ fn main() -> ExitCode {
 
 fn run() -> Result<bool, String> {
     let (mut folder, mut base, mut fail_on_extra) = (None, "en".to_string(), false);
+    let mut only: Vec<String> = Vec::new();
     let mut args = std::env::args_os().skip(1).map(|arg| arg.to_string_lossy().into_owned());
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "-b" | "--base" => base = args.next().ok_or("--base needs a value")?,
             "--extra" => fail_on_extra = true,
+            "-o" | "--only" => only.push(args.next().ok_or("--only needs a language")?),
             "-h" | "--help" => return print(HELP).map(|()| true),
             "-V" | "--version" => {
                 return print(concat!("localegap ", env!("CARGO_PKG_VERSION"), "\n")).map(|()| true)
@@ -57,6 +60,10 @@ fn run() -> Result<bool, String> {
     let folder = folder.unwrap_or_else(|| PathBuf::from("."));
     let mut languages = load(&folder, &base)?;
     let source = languages.remove(&base).expect("load always includes the base language");
+    if let Some(name) = only.iter().find(|name| !languages.contains_key(*name)) {
+        return Err(format!("there is no '{name}' language to check"));
+    }
+    languages.retain(|name, _| only.is_empty() || only.contains(name));
     if languages.is_empty() {
         return Err(format!("found '{base}' but no other language to compare it with"));
     }
